@@ -1,0 +1,15 @@
+# Build outputs
+bin/
+obj/
+dist/
+
+# Runtime user settings
+settings.json
+
+# IDE / Editor
+.vs/
+.vscode/
+*.user
+*.suo
+*.pdb
+*.log

@@ -1,0 +1,317 @@
+<Window x:Class="GpgRatioLauncher.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="트릭컬 · Google Play Games 화면 비율 런처"
+        Icon="app.ico"
+        Width="760"
+        Height="745"
+        MinWidth="680"
+        MinHeight="685"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}"
+        Closing="Window_Closing">
+
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Trickcal Green Header Banner (modeled after 메뉴 modal header) -->
+        <Border Grid.Row="0"
+                Background="{StaticResource HeaderBannerBrush}"
+                BorderBrush="#258021"
+                BorderThickness="0,0,0,3"
+                CornerRadius="16"
+                Padding="18,12"
+                Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0"
+                           Text="트릭컬 · GPG 화면 비율 런처"
+                           FontSize="19"
+                           FontWeight="Bold"
+                           Foreground="White"
+                           VerticalAlignment="Center"/>
+
+                <Border Grid.Column="1"
+                        Background="#F5FFE8"
+                        BorderBrush="#22791E"
+                        BorderThickness="1.5"
+                        CornerRadius="14"
+                        Padding="12,5"
+                        VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="주 모니터"
+                                   FontSize="11"
+                                   FontWeight="Bold"
+                                   Foreground="#3D8E22"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,6,0"/>
+                        <TextBlock x:Name="CurrentMonitorBadge"
+                                   Text="-"
+                                   FontSize="12"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Trickcal Soft Pastel Lime Inner Canvas -->
+        <Border Grid.Row="1"
+                Background="{StaticResource InnerCanvasBrush}"
+                CornerRadius="18"
+                Padding="14">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Aspect Ratio Preset Cards -->
+                <Border Grid.Row="0"
+                        Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource CardBorderBrush}"
+                        BorderThickness="1.5,1.5,1.5,3"
+                        CornerRadius="16"
+                        Padding="14,12"
+                        Margin="0,0,0,10">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="화면 비율 프리셋"
+                                       FontSize="14"
+                                       FontWeight="Bold"
+                                       VerticalAlignment="Center"/>
+                            <TextBlock Text="클릭하여 선택 · 더블클릭으로 바로 실행"
+                                       Grid.Column="1"
+                                       FontSize="11"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       VerticalAlignment="Center"/>
+                        </Grid>
+
+                        <UniformGrid x:Name="PresetPanel"
+                                     Columns="4"
+                                     Margin="-4,-4,-4,-4"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- All Supported Resolutions -->
+                <Border Grid.Row="1"
+                        Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource CardBorderBrush}"
+                        BorderThickness="1.5,1.5,1.5,3"
+                        CornerRadius="16"
+                        Padding="14,10"
+                        Margin="0,0,0,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="전체 지원 해상도"
+                                   FontSize="13"
+                                   FontWeight="Bold"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,12,0"/>
+                        <ComboBox x:Name="ResolutionCombo"
+                                  Grid.Column="1"
+                                  SelectionChanged="ResolutionCombo_SelectionChanged"/>
+                        <Button x:Name="RefreshButton"
+                                Grid.Column="2"
+                                Content="새로고침"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Margin="10,0,0,0"
+                                Click="RefreshButton_Click"/>
+                    </Grid>
+                </Border>
+
+                <!-- Action Buttons -->
+                <Grid Grid.Row="2" Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="LaunchButton"
+                            Content="선택한 비율로 게임 실행"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Click="LaunchButton_Click"/>
+                    <Button x:Name="RestoreCancelButton"
+                            Grid.Column="1"
+                            Content="즉시 원래 해상도로 복구"
+                            Style="{StaticResource DangerButtonStyle}"
+                            Margin="10,0,0,0"
+                            Visibility="Collapsed"
+                            Click="RestoreCancelButton_Click"/>
+                </Grid>
+
+                <!-- Advanced Settings -->
+                <Expander x:Name="AdvancedExpander"
+                          Grid.Row="3"
+                          Header="고급 설정 (바로가기 URI · 모니터 · 대기 시간)"
+                          Foreground="{StaticResource TextPrimaryBrush}"
+                          FontWeight="Bold"
+                          Margin="2,0,2,10"
+                          IsExpanded="False"
+                          Expanded="AdvancedExpander_Expanded"
+                          Collapsed="AdvancedExpander_Collapsed">
+                    <Border Background="{StaticResource SurfaceBrush}"
+                            BorderBrush="{StaticResource CardBorderBrush}"
+                            BorderThickness="1.5,1.5,1.5,3"
+                            CornerRadius="16"
+                            Padding="14,12"
+                            Margin="0,8,0,0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="125"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0"
+                                       Text="실행 바로가기 URI"
+                                       VerticalAlignment="Center"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBox x:Name="UriTextBox"
+                                     Grid.Row="0" Grid.Column="1"
+                                     FontSize="12"
+                                     FontWeight="Normal"
+                                     LostFocus="SettingsField_Changed"/>
+                            <Button Grid.Row="0" Grid.Column="2"
+                                    Content="트릭컬 기본값"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Margin="8,0,0,0"
+                                    Click="ResetUriButton_Click"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0"
+                                       Text="대상 모니터"
+                                       VerticalAlignment="Center"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       Margin="0,8,0,0"/>
+                            <ComboBox x:Name="MonitorCombo"
+                                      Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
+                                      Margin="0,8,0,0"
+                                      SelectionChanged="MonitorCombo_SelectionChanged"/>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0"
+                                       Text="복구 지연 / 타임아웃"
+                                       VerticalAlignment="Center"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       Margin="0,8,0,0"/>
+                            <StackPanel Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2"
+                                        Orientation="Horizontal"
+                                        Margin="0,8,0,0">
+                                <TextBlock Text="창 감지 후"
+                                           VerticalAlignment="Center"
+                                           FontSize="12"
+                                           FontWeight="Normal"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           Margin="0,0,6,0"/>
+                                <TextBox x:Name="RestoreDelayBox"
+                                         Width="56"
+                                         Text="1.5"
+                                         FontWeight="Normal"
+                                         HorizontalContentAlignment="Center"
+                                         LostFocus="SettingsField_Changed"/>
+                                <TextBlock Text="초 후 복구   |   최대 대기"
+                                           VerticalAlignment="Center"
+                                           FontSize="12"
+                                           FontWeight="Normal"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           Margin="6,0,6,0"/>
+                                <TextBox x:Name="TimeoutBox"
+                                         Width="56"
+                                         Text="45"
+                                         FontWeight="Normal"
+                                         HorizontalContentAlignment="Center"
+                                         LostFocus="SettingsField_Changed"/>
+                                <TextBlock Text="초"
+                                           VerticalAlignment="Center"
+                                           FontSize="12"
+                                           FontWeight="Normal"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           Margin="6,0,0,0"/>
+                            </StackPanel>
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3"
+                                       Text="팁: 더 높은 3:2(예: 2160×1440)나 원하는 커스텀 비율이 필요하면 NVIDIA 제어판 → 해상도 변경 → 사용자 정의에서 추가한 뒤 '새로고침'을 누르면 자동으로 프리셋에 반영됩니다."
+                                       FontSize="11"
+                                       FontWeight="Normal"
+                                       TextWrapping="Wrap"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       Margin="0,10,0,0"/>
+                        </Grid>
+                    </Border>
+                </Expander>
+
+                <!-- Status & Log -->
+                <Border Grid.Row="4"
+                        MinHeight="155"
+                        Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource CardBorderBrush}"
+                        BorderThickness="1.5,1.5,1.5,3"
+                        CornerRadius="16"
+                        Padding="14,12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Margin="0,0,0,8">
+                            <Ellipse x:Name="StatusDot"
+                                     Width="10" Height="10"
+                                     Fill="{StaticResource SuccessBrush}"
+                                     VerticalAlignment="Center"
+                                     Margin="0,0,8,0"/>
+                            <TextBlock x:Name="StatusText"
+                                       Text="준비됨 — 원하는 비율을 선택하고 실행을 누르세요."
+                                       FontSize="12.5"
+                                       FontWeight="Bold"
+                                       VerticalAlignment="Center"/>
+                        </DockPanel>
+
+                        <TextBox x:Name="LogTextBox"
+                                 Grid.Row="1"
+                                 IsReadOnly="True"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Auto"
+                                 VerticalContentAlignment="Top"
+                                 FontFamily="Consolas, Malgun Gothic"
+                                 FontSize="11.5"
+                                 Foreground="#2D4A19"
+                                 Background="#F7FDEF"
+                                 BorderBrush="#D1ECA9"
+                                 Padding="10"/>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
